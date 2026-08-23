@@ -1,0 +1,8 @@
+TITAN COMPANY — COMMENTARY (rule-based)
+==================================================
+
+Base case value/share: 2,761.44 Rs.
+Bear-to-Bull spread: 1.74x — a notably tight range, reflecting a stable margin band
+Top driver (WACC): 160.20% of base value — the single most consequential assumption to get right
+Monte Carlo median: 2,882.35 Rs.
+Probability of negative equity: 0.00% — no simulated downside to negative equity value
