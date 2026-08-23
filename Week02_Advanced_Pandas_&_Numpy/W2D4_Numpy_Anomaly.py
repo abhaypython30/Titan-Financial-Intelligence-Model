@@ -6,7 +6,6 @@ df = pd.read_csv('data/titan_ratios.csv')
 df = df.sort_values('year').reset_index(drop=True)
 
 # Single, consolidated metric list - includes 'inventory' for the new
-# Titan-specific check, plus everything from Tata's Day4/Day5 versions.
 metrics = ['sales', 'ebitda', 'net_profit', 'debt', 'selling_admin', 'debtors', 'inventory']
 
 first_values = np.array([df[m].iloc[0] for m in metrics])

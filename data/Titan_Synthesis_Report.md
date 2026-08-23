@@ -20,10 +20,10 @@ CAPEX% of sales: 2.81%, Depreciation%: 1.08% - both far below a capital-intensiv
 
 Note: an initial flat-growth version produced implausible negative valuations across all scenarios due to unmoderated compounding against high NWC intensity - corrected via linear growth tapering toward terminal growth, a standard DCF refinement.
 ## 7. Driver Ranking - WACC Dominates
-- #1: wacc - Rs.1602.86 swing (58.0% of base)
-- #2: ebitda_margin - Rs.1255.78 swing (45.5% of base)
-- #3: terminal_growth - Rs.684.29 swing (24.8% of base)
-- #4: revenue_growth - Rs.283.79 swing (10.3% of base)
+- #1: wacc - Rs.4424.54 swing (160.2% of base)
+- #2: terminal_growth - Rs.3477.46 swing (125.9% of base)
+- #3: ebitda_margin - Rs.1238.44 swing (44.8% of base)
+- #4: revenue_growth - Rs.109.56 swing (4.0% of base)
 
 WACC ranks #1, not margin or growth - driven by the thin buffer between WACC (4.58%) and terminal growth (2.58%), which amplifies the terminal value formula's sensitivity to small WACC moves. This is a structural fragility tied directly to Titan's Gold Metal Loan financing, not a coincidence.
 ## 8. Monte Carlo Simulation
