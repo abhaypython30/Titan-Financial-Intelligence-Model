@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.join(SCRIPT_DIR, "..")
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
-OUTPUT_DIR = r"G:\Titan\charts"
+OUTPUT_DIR = os.path.join(SCRIPT_DIR, "charts")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 log.info(f"PROJECT_ROOT resolved to: {os.path.abspath(PROJECT_ROOT)}")
