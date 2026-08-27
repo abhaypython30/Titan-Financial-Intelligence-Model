@@ -3,18 +3,24 @@ Titan Company - Week 4, Day 5: FY27-31 Forecast & DCF Valuation
 
 """
 
+from pathlib import Path
 import logging
+
 import pandas as pd
 from openpyxl import load_workbook
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger(__name__)
 
-PIPELINE_CSV = "data/titan_pipeline_new.csv"
-EXCEL_PATH = "data/TITAN PROJECT.xlsx"
-ASSUMPTIONS_SHEET = "Assumptions"
-OUTPUT_CSV = "data/titan_dcf_valuation.csv"
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPT_DIR.parent
+DATA_DIR = PROJECT_ROOT / "data"
 
+PIPELINE_CSV = DATA_DIR / "titan_pipeline_new.csv"
+EXCEL_PATH = DATA_DIR / "TITAN PROJECT.xlsx"
+OUTPUT_CSV = DATA_DIR / "titan_dcf_valuation.csv"
+
+ASSUMPTIONS_SHEET = "Assumptions"
 FORECAST_YEARS = [2027, 2028, 2029, 2030, 2031]
 FACE_VALUE_RS = 1  # confirmed via Week1 verification, NOT Tata's Rs.2
 
