@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Optional
-
+from google import genai
 import pandas as pd
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -168,39 +168,32 @@ class CommentaryGenerator:
         return "\n".join(lines)
 
     def generate_llm(self, api_key: str) -> Optional[str]:
-        """
-        Advanced path: real LLM call, using the SAME structured Finding
-        objects as the rule-based path — the LLM only phrases facts
-        already computed, never invents numbers. This grounding
-        principle is exactly what Week8's Q&A layer will rely on.
-
-        Returns None on any failure, so the caller can fall back cleanly.
-        """
         try:
-            import anthropic
-        except ImportError:
-            log.info("anthropic package not installed - skipping LLM path, "
-                     "using rule-based fallback. (pip install anthropic to enable)")
-            return None
+            client = genai.Client(api_key=api_key)
 
-        try:
-            client = anthropic.Anthropic(api_key=api_key)
-            facts = "\n".join(f.as_text() for f in self.findings)
-            response = client.messages.create(
-                model="claude-sonnet-4-6",
-                max_tokens=400,
-                messages=[{
-                    "role": "user",
-                    "content": (
-                        "Write a short, professional 3-4 sentence financial "
-                        "summary using ONLY these facts, without adding any "
-                        "numbers not listed here:\n\n" + facts
-                    ),
-                }],
+            facts = "\n".join(
+                f.as_text() for f in self.findings
             )
-            return response.content[0].text
+
+            prompt = (
+                "Write a short, professional 3-4 sentence financial "
+                "summary using ONLY these facts. Do not add any "
+                "numbers not listed here:\n\n"
+                + facts
+            )
+
+            response = client.interactions.create(
+                model="gemini-3.7-flash",
+                input=prompt,
+                timeout=90,
+            )
+
+            return response.output_text
+
         except Exception as e:
-            log.warning(f"LLM call failed ({e}) - falling back to rule-based.")
+            log.warning(
+                f"LLM call failed ({e}) - falling back to rule-based."
+            )
             return None
 
     def generate(self) -> str:
@@ -211,9 +204,9 @@ class CommentaryGenerator:
         (check for a key, fall back gracefully) is worth internalizing -
         it's how most real AI features are built defensively.
         """
-        api_key = os.getenv("ANTHROPIC_API_KEY")
+        api_key = os.getenv("GEMINI_API_KEY")
         if api_key:
-            log.info("ANTHROPIC_API_KEY found - attempting real LLM commentary.")
+            log.info("GEMINI_API_KEY found - attempting Gemini commentary.")
             result = self.generate_llm(api_key)
             if result:
                 return result
