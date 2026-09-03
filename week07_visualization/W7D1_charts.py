@@ -14,9 +14,9 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger(__name__)
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.join(SCRIPT_DIR, "..")
+PROJECT_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
-OUTPUT_DIR = os.path.join(SCRIPT_DIR, "charts")
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "charts")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 log.info(f"PROJECT_ROOT resolved to: {os.path.abspath(PROJECT_ROOT)}")
