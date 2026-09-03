@@ -1,6 +1,7 @@
 
 from pathlib import Path
 import os
+import re
 
 import pandas as pd
 from google import genai
@@ -240,7 +241,43 @@ class TitanKnowledgeBase:
             "No relevant Titan model dataset was found "
             "for this question."
         )
+    
+    def validate_question(self, question):
+        q = question.lower()
+        route = self.route_question(question)
+
+        if route == "general":
+            return False
+
+        years = [int(year) for year in re.findall(r"\b\d{4}\b", q)]
+
+        if years and route == "historical":
+            available_years = set(
+                pd.to_numeric(self.historical["year"], errors="coerce")
+                .dropna()
+                .astype(int)
+            )
+            if any(year not in available_years for year in years):
+                return False
+
+        if years and route == "dcf":
+            return False
+
+        comparison_terms = ["compare", " vs ", " versus "]
+        if "titan" in q and any(term in q for term in comparison_terms):
+            if " with " in q or " vs " in q or " versus " in q:
+                return False
+
+        return True
+    
     def answer_question(self, question):
+
+        if not self.validate_question(question):
+            return (
+                "The current Titan model does not contain enough "
+                "information to answer this."
+            )
+
         context = self.retrieve_context(question)
 
         prompt = f"""
@@ -287,6 +324,14 @@ Answer using only the supplied context.
                 return (
                     "Gemini's free API quota is currently exhausted. "
                     "Please try again after the quota resets."
+                )
+
+            if "500" in error_text or "high demand" in error_text or "api_error" in error_text:
+                return (
+                    "Gemini is currently experiencing high demand. "
+                    "The Titan model data was retrieved successfully, "
+                    "but the AI explanation is temporarily unavailable. "
+                    "Please try again later."
                 )
 
             if "timeout" in error_text or "timed out" in error_text:
