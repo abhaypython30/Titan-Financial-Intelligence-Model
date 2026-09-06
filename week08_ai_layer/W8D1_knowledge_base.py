@@ -249,7 +249,7 @@ class TitanKnowledgeBase:
         if route == "general":
             return False
 
-        years = [int(year) for year in re.findall(r"\b\d{4}\b", q)]
+        years = [int(year) for year in re.findall(r"\b(?:19|20)\d{2}\b", q)]
 
         if years and route == "historical":
             available_years = set(

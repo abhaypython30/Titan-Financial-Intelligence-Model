@@ -4,6 +4,7 @@ import pandas as pd
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
+
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -62,7 +63,10 @@ TESTS = [
 
 def check_answer(answer, expected_terms):
     text = answer.lower().replace(",", "")
-    return all(term.lower().replace(",", "") in text for term in expected_terms)
+    return all(
+        term.lower().replace(",", "") in text
+        for term in expected_terms
+    )
 
 def api_unavailable(answer):
     text = answer.lower()
@@ -78,7 +82,7 @@ def run_tests():
     kb = TitanKnowledgeBase()
     results = []
 
-    for test in TESTS[:limit]:
+    for test in TESTS:
         print(f"\n{'=' * 70}")
         print(test["name"])
         print("Question:", test["question"])
@@ -87,15 +91,18 @@ def run_tests():
         answer = kb.answer_question(test["question"])
         route_pass = route == test["route"]
 
-        if api_unavailable(answer):
-            result = "SKIPPED_API"
+        if not route_pass:
             answer_pass = None
+            result = "FAIL"
+        elif api_unavailable(answer):
+            answer_pass = None
+            result = "SKIPPED_API"
         else:
-            answer_pass = check_answer(answer, test["must_contain"])
-            if route_pass and answer_pass:
-                result = "PASS"
-            else:
-                result = "FAIL"
+            answer_pass = check_answer(
+                answer,
+                test["must_contain"]
+            )
+            result = "PASS" if answer_pass else "FAIL"
 
         print("Route:", route)
         print("Result:", result)
@@ -108,11 +115,12 @@ def run_tests():
             "actual_route": route,
             "route_pass": route_pass,
             "answer_pass": answer_pass,
-            "answer": answer,
-            "result": result
+            "result": result,
+            "answer": answer
         })
 
     results_df = pd.DataFrame(results)
+
     output = PROJECT_ROOT / "data" / "titan_ai_test_results.csv"
     results_df.to_csv(output, index=False)
 
@@ -128,4 +136,4 @@ def run_tests():
     print(f"Saved: {output}")
 
 if __name__ == "__main__":
-    run_tests(limit=8)
+    run_tests()
